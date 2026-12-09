@@ -56,3 +56,50 @@ Scritto su quello che è successo davvero, non su quello che era in programma.
   k3s va legato esplicitamente a `eno1`, altrimenti può scegliere l'IP sbagliato.
 - vLLM sull'host, quando è acceso, occupa ~13 GB di VRAM: nella settimana 4 va fermato
   prima di avviare quello dentro il cluster.
+
+---
+
+## 2026-12-09 — Sessione 1: Pod, ReplicaSet, Deployment
+
+**Cosa ho fatto**
+- Pod nudo (`01-basics/01-pod/`): apply, `curl` sull'IP del pod dall'host, describe.
+  Ucciso il processo nginx → il kubelet riavvia il container nello stesso pod (stesso
+  nome, stessa età, `RESTARTS 1`). Cancellato il pod → sparito, nessuno lo ricrea.
+- Deployment nginx (`01-basics/02-deployment/`): 1 replica, poi delete del pod (il
+  ReplicaSet ne crea uno nuovo con nome e IP diversi), poi `replicas: 3` dal file.
+- Rolling update 1.27 → 1.28: ReplicaSet nuovo, vecchio a 0 ma conservato, mai più di 4 pod.
+- `kubectl rollout undo`: riusa il ReplicaSet vecchio (stesso hash). `kubectl diff` mostra
+  il drift col repo; sistemato con `git revert` + `apply`.
+- Guasto provocato (riga sconosciuta aggiunta al Deployment): trovato e riparato da solo.
+  Scritta la pagina "How I debugged a CrashLoopBackOff" in `01-basics/README.md`.
+
+**Cosa è andato storto**
+- `kubectl exec nginx-bare -- nginx -s stop` → `kill(1, 15) failed (Permission denied)`
+  pur essendo root nel container. Causa trovata in `dmesg`: AppArmor nega il segnale,
+  perché il profilo `cri-containerd.apparmor.d` non riconosce l'etichetta "a stack"
+  (`cri-containerd.apparmor.d//&unconfined`) che Ubuntu 26.04 dà ai processi. Nega anche
+  `ps` e `/proc/1/...` dentro i container. Aggirato con `sudo kill <pid host>`
+  (il PID 1 del container era il 183130 dell'host). **Non sistemato**: da riprendere se
+  dà fastidio (es. `kubectl debug`).
+- Previsioni sbagliate: "replicas 1 + maxSurge 1 = 3 pod" (maxSurge vale solo durante
+  un update), "5 pod" contando Deployment e ReplicaSet come pod, "i nuovi pod prenderanno
+  la versione del file" (il cluster non legge mai il file: conta solo all'`apply`).
+- Il guasto `command: ["nginx", "-g", "daemon on;"]` ha buttato giù l'app nonostante
+  `maxUnavailable: 0`: senza readiness probe un pod è "Ready" appena il container parte,
+  e il PID 1 è vissuto abbastanza da essere contato come disponibile.
+- `git log -- 01-basics/...` lanciato dentro la sottocartella non mostrava nulla: git
+  interpreta i path rispetto alla cartella corrente (`:/` = radice del repo).
+
+**Concetti chiave**
+- Container restart (kubelet, `restartPolicy`, stesso nodo) ≠ pod ricreato (ReplicaSet,
+  nome e IP nuovi). Parallelo: Pacemaker `on-fail=restart` vs migrazione su altro nodo.
+- Reconciliation loop: stato desiderato (`spec`) vs stato reale (`status`), sempre.
+- `pod-template-hash` = hash del solo template: cambia l'immagine → ReplicaSet nuovo;
+  cambia `replicas` → stesso ReplicaSet.
+- `CrashLoopBackOff` con exit 0 = il processo principale va in background. In un container
+  il PID 1 deve restare in foreground. `command` sostituisce l'ENTRYPOINT, `args` il CMD.
+- Debug: `get` → `describe` (Last State, exit code) → `logs --previous` → eventi.
+- GitOps: il rollback si fa con `git revert`; il backup è la storia di Git, non le copie
+  dei file (un `.bak.yaml` nella cartella verrebbe applicato anche lui).
+- Un output vuoto non è una prova: `ps -C k3s`, `git log <path sbagliato>`.
+

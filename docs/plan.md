@@ -6,13 +6,13 @@ Tick a box only when the item is really done.
 Goal: working k3s cluster, a real app deployed from YAML, and being able to explain pods,
 deployments and services out loud.
 - [x] Install k3s, configure kubectl, explore the system components (`kube-system`)
-- [ ] Pod, ReplicaSet, Deployment: nginx, scale to 3 replicas, rolling update and rollback
+- [x] Pod, ReplicaSet, Deployment: nginx, scale to 3 replicas, rolling update and rollback
 - [ ] Service (ClusterIP, NodePort) and internal DNS: two apps talking to each other by name
 - [ ] Namespace, ConfigMap and Secret: separate dev and prod, pass configuration to the app
 - [ ] Probes (liveness/readiness) and requests/limits: what happens when a pod exceeds its memory (OOMKilled)
 - [ ] Debugging: `describe`, `logs`, `events`, `exec`; break a deployment on purpose and fix it
 
-Repo: `01-basics/` + a README page "How I debugged a CrashLoopBackOff".
+Repo: `01-basics/` + a README page "How I debugged a CrashLoopBackOff" (first version written 2026-12-09, in `01-basics/README.md`).
 Interview question: "What's the difference between a Deployment and a Pod, and why don't you create pods by hand?"
 
 ## Week 2 (Dec 14-20): networking, storage and Helm
