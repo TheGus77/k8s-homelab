@@ -1,0 +1,29 @@
+# A Deployment manages ReplicaSets, which manage Pods.
+# Desired state: N identical nginx Pods. The controllers keep it true.
+apiVersion: apps/v1       # Deployments live in the "apps" API group
+kind: Deployment
+metadata:
+  name: nginx
+  labels:
+    app: nginx
+spec:
+  replicas: 3                     # change this in Git, then apply: no `kubectl scale`
+  revisionHistoryLimit: 5         # old ReplicaSets kept for `kubectl rollout undo`
+  selector:
+    matchLabels:
+      app: nginx                  # which Pods this Deployment owns: must match the template labels
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                 # at most 1 Pod above `replicas` during an update
+      maxUnavailable: 0           # never go below `replicas`: zero-downtime rollout
+  template:                       # the Pod blueprint: same fields as a bare Pod spec
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80

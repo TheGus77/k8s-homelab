@@ -1,0 +1,15 @@
+# A bare Pod: the smallest deployable unit in Kubernetes.
+# Used here only to show why Pods are not created by hand:
+# delete it and nothing brings it back.
+apiVersion: v1            # core API group, stable version
+kind: Pod
+metadata:
+  name: nginx-bare
+  labels:
+    app: nginx-bare       # labels are how other objects (Services, ReplicaSets) find Pods
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27-alpine   # always pin a tag: "latest" makes rollouts unpredictable
+      ports:
+        - containerPort: 80      # informational only: it does not open or publish anything
