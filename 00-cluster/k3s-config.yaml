@@ -1,0 +1,15 @@
+# k3s server configuration.
+# Installed as /etc/rancher/k3s/config.yaml; every key is the long form of a
+# `k3s server` CLI flag. Kept in the repo so the cluster setup is reproducible.
+
+# The host has two NICs on the same LAN (eno1 wired, wlp0s20f3 Wi-Fi) plus
+# Tailscale: pin the node to the wired interface so k3s doesn't pick the wrong IP.
+node-ip: 192.168.1.121
+flannel-iface: eno1
+
+# Keep cluster state, container images and local-path volumes on the large
+# /data volume instead of the root filesystem (which is also snapshotted by Timeshift).
+data-dir: /data/k3s
+
+# Admin kubeconfig stays root-only; it is copied to ~/.kube/config for the user.
+write-kubeconfig-mode: "0600"
