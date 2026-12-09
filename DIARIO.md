@@ -115,3 +115,12 @@ si creano pod a mano?" → **5/10**.
 - Dettaglio da chi l'ha fatto: il kubelet riavvia i container anche in un pod nudo
   (`restartPolicy`), ma non ricrea il pod.
 - Da ripassare in inglese: "desired state vs actual state", "reconciliation loop".
+
+**Primo push** — repo pubblico https://github.com/TheGus77/k8s-homelab.
+- Prima del push: `git ls-files` per controllare cosa diventa pubblico; email dei commit
+  passata dalla Gmail al noreply di GitHub (`user.email` locale + `rebase --root --exec
+  'git commit --amend --no-edit --author=…'`), con un branch di backup prima di riscrivere.
+- Il rebase cambia tutti gli hash (l'hash include il padre): per questo `branch -d` sul
+  backup rifiuta e serve `-D`, e per questo la storia già pushata non si riscrive.
+- `push -u origin main` imposta l'upstream: poi bastano `git push` e `git status -sb`.
+- Due volte il push non era partito: `git ls-remote origin` dice cosa c'è davvero sul server.
