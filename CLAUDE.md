@@ -29,7 +29,8 @@ job-hunting for SRE / platform / AI infra roles. Plan and checkboxes: **`docs/pl
 ## Environment
 - Ubuntu 26.04.1, kernel 7.0, i9-12900, 64 GB RAM, **RTX 4080 16 GB**, driver 595.112.07.
 - Repo: **`/data/AI/k8s-homelab`** (capital `AI`: `/data/Ai` does not exist).
-  Public GitHub repo `k8s-homelab` (account TheGus77), not created yet.
+  Public GitHub repo https://github.com/TheGus77/k8s-homelab (push only after asking Gus).
+  Commit author for this repo: GitHub noreply (local `user.email`), never the personal email.
 - Distribution: **k3s single node** on the host. Optional from week 2: k3s agent in a KVM VM.
 - k3s v1.37.3 installed 2026-12-09, config in `00-cluster/k3s-config.yaml`, data in `/data/k3s`.
   `kubectl` is a symlink to `k3s`: it ignores `~/.kube/config` unless `KUBECONFIG` is set
