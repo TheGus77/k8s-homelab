@@ -103,3 +103,15 @@ Scritto su quello che è successo davvero, non su quello che era in programma.
   dei file (un `.bak.yaml` nella cartella verrebbe applicato anche lui).
 - Un output vuoto non è una prova: `ps -C k3s`, `git log <path sbagliato>`.
 
+
+**Domanda da colloquio** — "Che differenza c'è tra un Deployment e un Pod, e perché non
+si creano pod a mano?" → **5/10**.
+- Bene: Deployment come modello (template), riferimento all'IaC.
+- Mancava: il Deployment è un *controller* che mantiene lo stato di continuo (self-healing,
+  scaling, rolling update, rollback) tramite un ReplicaSet; il pod è effimero (nome e IP
+  nuovi); il motivo vero contro i pod a mano è che nessuno li ricrea, non il "drift".
+- Terraform va usato per contrasto: dichiarativo come Terraform, ma la convergenza è un
+  loop continuo e non avviene solo all'`apply`.
+- Dettaglio da chi l'ha fatto: il kubelet riavvia i container anche in un pod nudo
+  (`restartPolicy`), ma non ricrea il pod.
+- Da ripassare in inglese: "desired state vs actual state", "reconciliation loop".
