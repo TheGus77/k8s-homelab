@@ -1,0 +1,45 @@
+# Kubeconfig and cluster credentials
+kubeconfig
+*.kubeconfig
+kubeconfig*.yaml
+.kube/
+
+# Secrets: real Secret manifests stay local, commit only *.example.yaml
+*.secret.yaml
+*.secrets.yaml
+secrets/
+.env
+.env.*
+!.env.example
+
+# Keys and certificates (local CA, TLS)
+*.key
+*.pem
+*.crt
+*.csr
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+
+# Terraform (week 3)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Helm
+charts/*/charts/
+*.tgz
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Local Claude Code settings
+.claude/settings.local.json
